@@ -1,0 +1,14 @@
+{
+  "name": "omni-editorial-intelligence",
+  "version": "1.0.0",
+  "tools": [
+    "analyzeDocument",
+    "improveWriting",
+    "resolveComments",
+    "updateMemory",
+    "compareVersions",
+    "createGoogleDoc",
+    "qualityScore",
+    "saveRevision"
+  ]
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "category": "commentHistory",
+    "key": "Sample Draft:c1",
+    "value": "Tighten the conclusion.",
+    "confidence": 0.8,
+    "metadata": {
+      "status": "unresolved"
+    },
+    "source": "comments",
+    "updatedAt": "2026-05-07T15:23:01.630Z",
+    "createdAt": "2026-05-07T15:23:01.630Z"
+  }
+]
