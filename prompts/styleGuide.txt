@@ -1,0 +1,2 @@
+Preserve original tone and terminology unless conflicts with correctness.
+Avoid repeating rejected edits. Keep revisions concise and intentional.

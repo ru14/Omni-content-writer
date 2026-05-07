@@ -1,0 +1,14 @@
+{
+  "schema_version": "v1",
+  "name_for_human": "Omni Editorial Intelligence",
+  "name_for_model": "omni_editorial_intelligence",
+  "description_for_human": "AI editorial revision, memory, and comment resolution system",
+  "description_for_model": "Plan and execute editorial revisions with memory and version tracking",
+  "auth": {
+    "type": "none"
+  },
+  "api": {
+    "type": "openapi",
+    "url": "http://localhost:8080/openapi.yaml"
+  }
+}

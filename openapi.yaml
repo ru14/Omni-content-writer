@@ -1,0 +1,35 @@
+openapi: 3.0.3
+info:
+  title: Omni Editorial Intelligence API
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+paths:
+  /health:
+    get:
+      summary: Service health check
+      responses:
+        '200':
+          description: healthy
+  /api/revision/process:
+    post:
+      summary: Process a document revision workflow
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, content]
+              properties:
+                title:
+                  type: string
+                content:
+                  type: string
+                comments:
+                  type: array
+                  items:
+                    type: object
+      responses:
+        '200':
+          description: Revision completed

@@ -1,0 +1,23 @@
+{
+  "name": "omni-content-writer",
+  "version": "1.0.0",
+  "description": "AI Editorial Intelligence Platform with Apps Script + MCP-compatible Node orchestration",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "keywords": [
+    "mcp",
+    "editorial",
+    "gemini",
+    "google-apps-script"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0"
+  }
+}
