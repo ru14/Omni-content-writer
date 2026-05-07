@@ -1,10 +1,24 @@
 const path = require('path');
+const crypto = require('crypto');
 const config = require('../config');
-const { ensureDir, readJson, writeJson } = require('./fsHelpers');
+const { ensureDir, readJson, writeJson, assertSafePath } = require('./fsHelpers');
 
 const sanitize = (name = 'document') => name.replace(/[^a-zA-Z0-9-_]/g, '-').toLowerCase();
+const safeTitleId = (title = 'document') => {
+  const hash = crypto.createHash('sha256').update(title).digest('hex').slice(0, 16);
+  return `${sanitize(title).slice(0, 32) || 'document'}-${hash}`;
+};
+const assertVersionId = (versionId) => {
+  if (!/^v\d+$/.test(versionId)) {
+    throw new Error('Invalid versionId');
+  }
+};
 
-const getDocumentDir = (title) => path.join(config.historyDir, sanitize(title));
+const getDocumentDir = (title) => {
+  const dir = path.join(config.historyDir, safeTitleId(title));
+  assertSafePath(dir);
+  return dir;
+};
 
 const listVersions = (title) => {
   const dir = getDocumentDir(title);
@@ -12,7 +26,7 @@ const listVersions = (title) => {
   const fs = require('fs');
   return fs.readdirSync(dir)
     .filter((file) => /^v\d+\.json$/.test(file))
-    .sort((a, b) => Number.parseInt(a.slice(1), 10) - Number.parseInt(b.slice(1), 10));
+    .sort((fileA, fileB) => Number.parseInt(fileA.slice(1), 10) - Number.parseInt(fileB.slice(1), 10));
 };
 
 const saveVersion = ({ title, content, metadata = {} }) => {
@@ -34,7 +48,10 @@ const saveVersion = ({ title, content, metadata = {} }) => {
   return payload;
 };
 
-const getVersion = (title, versionId) => readJson(path.join(getDocumentDir(title), `${versionId}.json`), null);
+const getVersion = (title, versionId) => {
+  assertVersionId(versionId);
+  return readJson(path.join(getDocumentDir(title), `${versionId}.json`), null);
+};
 
 const compareVersions = (title, fromVersion, toVersion) => {
   const a = getVersion(title, fromVersion);

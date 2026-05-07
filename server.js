@@ -1,12 +1,14 @@
 require('dotenv').config();
 
 const express = require('express');
+const fs = require('fs');
 const path = require('path');
 const config = require('./config');
 const logger = require('./utils/logger');
 const { parseJsonSafe } = require('./utils/safetyChecks');
 const { AsyncQueue } = require('./utils/asyncQueue');
 const { validateRevisionPayload } = require('./middleware/requestValidation');
+const { createRateLimiter } = require('./middleware/rateLimit');
 const errorHandler = require('./middleware/errorHandler');
 const plannerAgent = require('./agents/plannerAgent');
 const revisionAgent = require('./agents/revisionAgent');
@@ -24,6 +26,8 @@ const lifecycleStates = ['NEW', 'PROCESSING', 'REVIEW_REQUIRED', 'COMMENTED', 'R
 const createApp = () => {
   const app = express();
   const skills = loadSkills(path.resolve(__dirname, 'skills'));
+  const openApiSpec = fs.readFileSync(path.resolve(__dirname, 'openapi.yaml'), 'utf8');
+  const apiRateLimit = createRateLimiter({ windowMs: 60000, max: 120 });
 
   app.use(express.json({ limit: '2mb' }));
 
@@ -31,11 +35,11 @@ const createApp = () => {
     res.json({ status: 'ok', service: 'omni-editorial-intelligence', skills: Object.keys(skills) });
   });
 
-  app.get('/openapi.yaml', (_req, res) => {
-    res.sendFile(path.resolve(__dirname, 'openapi.yaml'));
+  app.get('/openapi.yaml', apiRateLimit, (_req, res) => {
+    res.type('application/yaml').send(openApiSpec);
   });
 
-  app.post('/api/revision/process', validateRevisionPayload, async (req, res, next) => {
+  app.post('/api/revision/process', apiRateLimit, validateRevisionPayload, async (req, res, next) => {
     const authHeader = req.header('x-shared-secret');
     if (config.appsScriptSharedSecret && authHeader !== config.appsScriptSharedSecret) {
       return res.status(401).json({ error: 'Unauthorized' });
@@ -143,7 +147,7 @@ const createApp = () => {
     }).catch(next);
   });
 
-  app.post('/api/revision/rollback', async (req, res, next) => {
+  app.post('/api/revision/rollback', apiRateLimit, async (req, res, next) => {
     try {
       const { title, versionId } = req.body;
       const restored = rollbackToVersion(title, versionId);
@@ -153,7 +157,7 @@ const createApp = () => {
     }
   });
 
-  app.post('/api/json/validate', (req, res) => {
+  app.post('/api/json/validate', apiRateLimit, (req, res) => {
     const { raw } = req.body;
     const parsed = parseJsonSafe(raw);
     return res.status(parsed.ok ? 200 : 400).json(parsed);
